@@ -1,0 +1,694 @@
+% 中国科学技术大学学术学位研究生学位论文中期报告模板
+% 本文件只负责格式与排版实现；作者请仅编辑 main.tex。
+% 版式金样：../中期报告模板.tex 与 ../中期报告模板.pdf
+
+\usepackage[a4paper,top=2.38cm,bottom=1.35cm,left=1.90cm,right=2.0cm,
+  headheight=0pt,headsep=0pt,footskip=1.05cm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{calc}
+\usepackage{tikz}
+% 第 4、5 页在内容超出原 Word 固定框时需要可分页边框；
+% 空白/短内容仍走下方的原固定高度路径，以保持原稿几何。
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+% 防止流式模式中的小节标题或签名块孤立在页底。
+\usepackage{needspace}
+
+% 源文件使用等线、黑体、宋体和楷体；这些字体均为 Windows 常见字体。
+\setmainfont{Times New Roman}
+\setCJKmainfont{DengXian}[AutoFakeBold=true]
+\setCJKsansfont{SimHei}
+\setCJKmonofont{FangSong}
+\newCJKfontfamily\MRheiti{SimHei}[AutoFakeBold=true]
+\newCJKfontfamily\MRsongti{SimSun}[AutoFakeBold=true]
+\newCJKfontfamily\MRkaiti{KaiTi}[AutoFakeBold=true]
+\newCJKfontfamily\MRyahei{Microsoft YaHei}[AutoFakeBold=true]
+\newCJKfontfamily\MRxingkai{STXingkai}
+\newCJKfontfamily\MRstkaiti{STKaiti}
+\newCJKfontfamily\MRdengxian{DengXian}[AutoFakeBold=true]
+\newfontfamily\MRboxfont{DengXian}[AutoFakeBold=true]
+% 封面标签中的 ASCII 冒号在 Word 中随宋体输出（宽度约半个汉字）；
+% 单独指定普通字体，避免 xeCJK 将其回退为 Times New Roman。
+\newfontfamily\MRcovercolonfont{SimSun}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\arrayrulewidth}{0.4pt}
+\renewcommand{\arraystretch}{1}
+
+% 固定标准盒参数，避免文档环境中的其它设置改变边框几何。
+\setlength{\fboxsep}{3pt}
+\setlength{\fboxrule}{0.4pt}
+
+% ======================== 模板字段与公共接口 ========================
+% 字段存储由 format.tex 管理；作者在 main.tex 中只调用 USTCMidtermSet... 命令。
+\newcommand{\MRThesisTitle}{}
+\newcommand{\MRStudentName}{}
+\newcommand{\MRStudentID}{}
+\newcommand{\MRGender}{}
+\newcommand{\MRAdvisor}{}
+\newcommand{\MRSecondAdvisor}{}
+\newcommand{\MRDepartment}{}
+\newcommand{\MRMajor}{}
+\newcommand{\MRResearchArea}{}
+\newcommand{\MRFormDate}{}
+\newcommand{\MRTitleCN}{}
+\newcommand{\MRTitleEN}{}
+\newcommand{\MRAbstract}{}
+\newcommand{\MRKeywordsCN}{}
+\newcommand{\MRKeywordsEN}{}
+\newcommand{\MROverallProgress}{}
+\newcommand{\MRDifficultyAnalysis}{}
+\newcommand{\MRResearchOutputs}{}
+\newcommand{\MRNextPlan}{}
+\newcommand{\MRResearchProjects}{}
+\newcommand{\MRAdvisorOpinion}{}
+\newcommand{\MRReviewOpinion}{}
+
+% 所有 setter 均允许多段正文；这里只保存 token，不提前展开用户内容。
+\long\def\USTCMidtermSetThesisTitle#1{\gdef\MRThesisTitle{#1}}
+\long\def\USTCMidtermSetStudentName#1{\gdef\MRStudentName{#1}}
+\long\def\USTCMidtermSetStudentID#1{\gdef\MRStudentID{#1}}
+\long\def\USTCMidtermSetGender#1{\gdef\MRGender{#1}}
+\long\def\USTCMidtermSetAdvisor#1{\gdef\MRAdvisor{#1}}
+\long\def\USTCMidtermSetSecondAdvisor#1{\gdef\MRSecondAdvisor{#1}}
+\long\def\USTCMidtermSetDepartment#1{\gdef\MRDepartment{#1}}
+\long\def\USTCMidtermSetMajor#1{\gdef\MRMajor{#1}}
+\long\def\USTCMidtermSetResearchArea#1{\gdef\MRResearchArea{#1}}
+\long\def\USTCMidtermSetFormDate#1{\gdef\MRFormDate{#1}}
+\long\def\USTCMidtermSetTitleCN#1{\gdef\MRTitleCN{#1}}
+\long\def\USTCMidtermSetTitleEN#1{\gdef\MRTitleEN{#1}}
+\long\def\USTCMidtermSetAbstract#1{\gdef\MRAbstract{#1}}
+\long\def\USTCMidtermSetKeywordsCN#1{\gdef\MRKeywordsCN{#1}}
+\long\def\USTCMidtermSetKeywordsEN#1{\gdef\MRKeywordsEN{#1}}
+\long\def\USTCMidtermSetOverallProgress#1{\gdef\MROverallProgress{#1}}
+\long\def\USTCMidtermSetDifficultyAnalysis#1{\gdef\MRDifficultyAnalysis{#1}}
+\long\def\USTCMidtermSetResearchOutputs#1{\gdef\MRResearchOutputs{#1}}
+\long\def\USTCMidtermSetNextPlan#1{\gdef\MRNextPlan{#1}}
+\long\def\USTCMidtermSetResearchProjects#1{\gdef\MRResearchProjects{#1}}
+\long\def\USTCMidtermSetAdvisorOpinion#1{\gdef\MRAdvisorOpinion{#1}}
+\long\def\USTCMidtermSetReviewOpinion#1{\gdef\MRReviewOpinion{#1}}
+% ====================================================================
+
+
+% Word/WPS 输出中的复选框是等线文字 glyph，而不是数学字体方框；
+% 字符后的附加间距用于匹配原表中 10.45 pt 方框与正文的实际间隔。
+\newcommand{\MRcheckbox}{\raisebox{0.12ex}{{\MRboxfont □}}\hspace{2.65pt}}
+% Word 的竖排单元格行距较紧；缩短逐字堆叠的行距，避免“论文题目”等越界。
+\newcommand{\MRvtext}[1]{%
+  \begingroup\renewcommand{\arraystretch}{0.62}\shortstack[c]{#1}\endgroup}
+\newcommand{\MRuline}[2]{\underline{\makebox[#1][l]{\strut #2}}}
+% 封面填写内容的字体必须同时用于实际输出和宽度门禁，避免预检字号
+% 小于成品字号而漏报越线。
+\newcommand{\MRcoverfieldfont}{\MRsongti\fontsize{20pt}{28pt}\selectfont}
+% 封面横线贴近文字基线；只移动横线本身并保留原行盒高度。
+\newcommand{\MRcoveruline}[2]{%
+  \makebox[0pt][l]{\smash{\raisebox{11.32pt}{\MRuline{#1}{}}}}%
+  \makebox[#1][l]{\strut #2}%
+  \makebox[0pt][l]{\vphantom{\MRuline{#1}{}}}}
+% 签名区只移动横线，保留原有行高以稳定日期位置。
+\newcommand{\MRsiguline}[1]{%
+  \makebox[0pt][l]{\smash{\raisebox{6.00pt}{\MRuline{#1}{}}}}%
+  \makebox[0pt][l]{\vphantom{\MRuline{#1}{}}}}
+\newcommand{\MRcoverline}[2]{%
+  \hspace*{1.35cm}\makebox[3.039cm][l]{\MRsongti #1}\hspace{0.15cm}\MRcoveruline{10.968cm}{#2}\par\vspace{-2.245pt}}
+% Word 原表的节标题行框较紧；正文内容从标题顶端下移约 8 mm 后即接表框。
+\newcommand{\MRsection}[1]{\hspace*{0.20cm}{\MRheiti\fontsize{15pt}{15pt}\selectfont #1}\par\vspace{-0.17cm}}
+% 第 3 页的“一、简况”在 Word 中单独使用 16 pt 黑体；其它节标题仍为 15 pt。
+% 覆盖层只校准字形基线，phantom 保留原行盒，避免标题微调连带移动表格。
+\newcommand{\MRsectionlarge}[1]{\hspace*{0.20cm}{\MRheiti\fontsize{16pt}{15pt}\selectfont
+  \makebox[0pt][l]{\smash{\raisebox{-0.39pt}{#1}}}\phantom{#1}}\par\vspace{-0.17cm}}
+\newcommand{\MRcellfont}{\fontsize{10.5pt}{15pt}\selectfont}
+% 第 3 页表格及第 4 页小标题在参考 PDF 中由宋体绘制；第 6 页仍保留等线。
+\newcommand{\MRtablefont}{\MRsongti\fontsize{10.5pt}{15pt}\selectfont}
+\newcommand{\MRsubsectionfont}{\MRsongti\fontsize{14pt}{20pt}\selectfont}
+% array 的 m 列与固定高度 parbox 的基线模型略有不同；在不改变行高的前提下
+% 将短标签下移 1.15 pt，使其视觉中心与同一行的填写区一致。
+\newcommand{\MRlowercell}[1]{%
+  \makebox[0pt][l]{\smash{\raisebox{-1.15pt}{#1}}}\phantom{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{#1}}
+
+% --------------------------------------------------------------------------
+% 固定高度填写框的溢出保护
+%
+% Word 原表的填写区是固定高度的。普通的 ``minipage[t][... ]`` 在内容
+% 过多时会把内容排到框外，却不一定给出一个足够醒目的错误。因此这里
+% 先在同样的宽度和段落环境中测量自然高度，再输出原来的固定高度框：
+%   * 默认超过容量即 \PackageError（配合 -halt-on-error 会停止编译）；
+%   * 达到容量 95%% 时给出警告，方便在还没有越界时提前压缩文字；
+%   * 空白内容仍然使用原来的固定高度，不会因为检测而改变分页。
+%
+% #1 是日志中的字段名，#2/#3 是宽度/高度，#4 是要排版的内容。内容
+% 应当是普通文本和段落；不要在其中放浮动体、\footnote 或有副作用的
+% 命令，因为检测会在一个临时盒子中排版一次。
+% --------------------------------------------------------------------------
+\makeatletter
+\newbox\MR@fieldbox
+\newbox\MR@linebox
+\newbox\MR@adaptivebox
+\newdimen\MR@fieldused
+\newdimen\MR@fieldlimit
+\newdimen\MR@fieldwarn
+\newdimen\MR@adaptiveused
+\newdimen\MR@lineused
+\newdimen\MR@linelimit
+\newdimen\MR@linewarn
+
+\long\def\MR@measurefield#1#2#3#4{%
+  % 保持与 minipage 相同的宽度、段落恢复和断行参数。
+  \setbox\MR@fieldbox=\vbox{%
+    \hsize=#2\relax
+    \textwidth=\hsize
+    \linewidth=\hsize
+    \columnwidth=\hsize
+    \@parboxrestore
+    #4\par
+  }%
+  \MR@fieldused=\dimexpr\ht\MR@fieldbox+\dp\MR@fieldbox\relax
+  \MR@fieldlimit=#3\relax
+  \MR@fieldwarn=\MR@fieldlimit
+  \multiply\MR@fieldwarn by 19
+  \divide\MR@fieldwarn by 20
+  \ifdim\MR@fieldused>\MR@fieldlimit
+    \PackageError{middle-report-template}%
+      {填写框 ``#1'' 超出容量：使用 \the\MR@fieldused，容量 \the\MR@fieldlimit}%
+      {请缩短该字段后重新编译。不要删除检测宏；若内容必须保留，\MessageBreak
+       请另附续页并在表中注明“续见附页”。}
+  \else\ifdim\MR@fieldused>\MR@fieldwarn
+    \PackageWarningNoLine{middle-report-template}%
+      {填写框 ``#1'' 已使用 \the\MR@fieldused（容量 \the\MR@fieldlimit 的 95\% 以上）}%
+  \fi\fi
+}
+
+% 只检查、不输出内容；适合现有复杂表格（尤其第 6 页）中不宜改动
+% 几何结构的字段。
+\long\def\MRCheckFixedField#1#2#3#4{%
+  \begingroup
+    \MR@measurefield{#1}{#2}{#3}{#4}%
+  \endgroup
+}
+
+% 检查后输出一个与原 minipage 等价的固定高度框。使用同一个已测量的
+% 盒子，避免把用户内容再次展开；嵌套调用也安全（寄存器赋值局部化）。
+\long\def\MRFixedField#1#2#3#4{%
+  \begingroup
+    \MR@measurefield{#1}{#2}{#3}{#4}%
+    \begin{minipage}[t][#3][t]{#2}%
+      \unvbox\MR@fieldbox
+    \end{minipage}%
+  \endgroup
+}
+
+% --------------------------------------------------------------------------
+% 第 4、5 页的自适应填写框
+%
+% 原稿是固定高度 Word 表单；但实际填写时，工作进展/成果/安排可能需要
+% 多于一页。这里先测量自然高度：容量以内继续输出原来的固定框，超过容量
+% 则改用可分页 tcolorbox。这样空白模板的六页版式不变，长内容会在页间
+% 自动续排，并把后续标题、签字区和第 6 页评审表顺延。
+% --------------------------------------------------------------------------
+\long\def\MR@measureadaptive#1#2{%
+  \setbox\MR@adaptivebox=\vbox{%
+    \hsize=#1\relax
+    \textwidth=\hsize
+    \linewidth=\hsize
+    \columnwidth=\hsize
+    \@parboxrestore
+    #2\par
+  }%
+  \MR@adaptiveused=\dimexpr\ht\MR@adaptivebox+\dp\MR@adaptivebox\relax
+}
+
+% 不带容量检查的固定高度盒，只用于“是否切换到流式模式”的预检。
+% 它不嵌套测量宏，避免复合的第 4 页结构互相覆盖寄存器。
+\long\def\MR@plainfixed#1#2#3{%
+  \begin{minipage}[t][#2][t]{#1}#3\end{minipage}%
+}
+
+% tcolorbox 的内容直接置于竖直模式，不能再包在 hbox/minipage 内，否则
+% TeX 无法在页间拆分。#1 是原固定 fbox 的“内容宽度”；外框宽度精确加上
+% 两侧的 \fboxsep 和 \fboxrule。左边缘与原 fbox 一致，额外宽度向右延伸。
+\long\def\MRFlowBox#1#2{%
+  \begin{tcolorbox}[%
+    breakable,
+    width=\dimexpr#1+2\fboxsep+2\fboxrule\relax,
+    enlarge left by=0pt,
+    enlarge right by=\dimexpr\linewidth-#1-2\fboxsep-2\fboxrule\relax,
+    boxrule=\fboxrule,
+    boxsep=\fboxsep,
+    left=0pt,right=0pt,top=0pt,bottom=0pt,
+    middle=0pt,
+    arc=0pt,outer arc=0pt,
+    sharp corners,
+    colframe=black,colback=white,
+    before skip=0pt,after skip=0pt,
+    topsep at break=0pt,bottomsep at break=0pt,
+    lines before break=2,
+    % 页脚在 MRbody 样式中上移；负 enlargepage 给流式片段预留约 56 pt
+    % 的安全带，避免续页边框压到页码。该值只影响分页，不移动页脚。
+    enlargepage=-56pt,
+    toprule at break=\fboxrule,bottomrule at break=\fboxrule
+  ]#2\end{tcolorbox}%
+}
+
+% 普通正文区域的自适应框：短内容保留固定高度，超量内容改用可分页框。
+% #1 字段名，#2 内容宽度，#3 原固定高度，#4 内容。
+\long\def\MRAdaptiveField#1#2#3#4{%
+  \begingroup
+    \MR@measureadaptive{#2}{#4}%
+    \ifdim\MR@adaptiveused>#3\relax
+      \edef\MR@adaptiveusedtext{\the\MR@adaptiveused}%
+      \PackageInfo{middle-report-template}%
+        {填写框 ``#1'' 超出原固定容量，已切换为可分页模式（自然高度 \MR@adaptiveusedtext）}%
+      \endgroup
+      \MRFlowBox{#2}{#4}%
+    \else
+      \endgroup
+      \fbox{\MR@plainfixed{#2}{#3}{#4}}%
+    \fi
+}
+
+% 与节标题绑定的自适应框。短内容时为标题和整个固定框预留空间；长内容
+% 时只保证标题、提示语和若干正文行同页，随后仍可充分利用当前页续排。
+% #1--#3/#5 同 \MRAdaptiveField，#4 是标题及其前后间距。
+\long\def\MRAdaptiveSectionField#1#2#3#4#5{%
+  \begingroup
+    \MR@measureadaptive{#2}{#5}%
+    \ifdim\MR@adaptiveused>#3\relax
+      \edef\MR@adaptiveusedtext{\the\MR@adaptiveused}%
+      \PackageInfo{middle-report-template}%
+        {填写框 ``#1'' 超出原固定容量，已切换为可分页模式（自然高度 \MR@adaptiveusedtext）}%
+      \endgroup
+      \Needspace{3.5cm}%
+      #4%
+      \noindent\MRFlowBox{#2}{#5}%
+    \else
+      \endgroup
+      \Needspace{\dimexpr#3+1.45cm\relax}%
+      #4%
+      \noindent\fbox{\MR@plainfixed{#2}{#3}{#5}}%
+    \fi
+}
+
+% 对必须保持单行的姓名、编号、日期和下划线字段做宽度检查。该宏只
+% 产生错误/警告，随后原样输出 #3，因此不会改变空白模板的版式。
+\long\def\MRCheckedLine#1#2#3{%
+  \begingroup
+    \setbox\MR@linebox=\hbox{#3}%
+    \MR@lineused=\wd\MR@linebox
+    \MR@linelimit=#2\relax
+    \MR@linewarn=\MR@linelimit
+    \multiply\MR@linewarn by 19
+    \divide\MR@linewarn by 20
+    \ifdim\MR@lineused>\MR@linelimit
+      \PackageError{middle-report-template}%
+        {单行字段 ``#1'' 超出宽度：使用 \the\MR@lineused，宽度 \the\MR@linelimit}%
+        {请缩短内容，或改为允许换行的填写框。}
+    \else\ifdim\MR@lineused>\MR@linewarn
+      \PackageWarningNoLine{middle-report-template}%
+        {单行字段 ``#1'' 已接近宽度上限（\the\MR@lineused / \the\MR@linelimit）}%
+    \fi\fi
+  \endgroup
+  #3%
+}
+% 只检查单行宽度、不把内容放入当前页面；用于 TikZ/复杂表格中的字段。
+\long\def\MRCheckLine#1#2#3{%
+  \begingroup
+    \setbox\MR@linebox=\hbox{\MRCheckedLine{#1}{#2}{#3}}%
+  \endgroup
+}
+\makeatother
+
+\fancypagestyle{MRbody}{%
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+  % Word 第 4—5 页的页码比普通 LaTeX 页脚高约 16 mm。
+  \fancyfoot[C]{\smash{\raisebox{1.61cm}{\hspace*{0.10cm}\fontsize{10.5pt}{12pt}\selectfont\thepage}}}
+}
+\fancypagestyle{MRbodyfirst}{%
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+  % Word 第 3 页使用另一组页脚位置。
+  \fancyfoot[C]{\smash{\raisebox{0.86cm}{\hspace*{0.10cm}\fontsize{10.5pt}{12pt}\selectfont\thepage}}}
+}
+
+% 以下为正文页面实现。含 @ 的内部命令必须在定义渲染器时完成正确 tokenization。
+\makeatletter
+
+% 第 4 页复合内容的测量、固定框与流式框版本。
+\long\def\MRPfourMeasureContent{%
+  \vspace{0.22cm}\hspace{1.07cm}{{\MRsubsectionfont （一）总体进展情况}}\par
+  \vspace{0.28cm}\hspace{1.19cm}{\MRcellfont 内容要点：阐述学位论文整体推进情况，核心材料准备情况。}\par
+  \vspace{0.35cm}
+  \MR@plainfixed{15.5cm}{7.81cm}{%
+    {\MRcellfont\setlength{\parindent}{2em}\MROverallProgress\par}%
+  }\par
+  \hspace{1.07cm}{{\MRsubsectionfont （二）重难点分析及拟采取的解决措施}}\par
+  \vspace{0.28cm}\hspace{1.19cm}{\MRcellfont 内容要点：阐述论文重点和难点及拟采取的解决措施。}\par
+  \vspace{0.35cm}
+  {\MRcellfont\setlength{\parindent}{2em}\MRDifficultyAnalysis\par}
+  \vfill
+}
+\long\def\MRPfourFixedContent{%
+  \vspace{0.22cm}\hspace{1.07cm}{{\MRsubsectionfont （一）总体进展情况}}\par
+  \vspace{0.28cm}\hspace{1.19cm}{\MRcellfont 内容要点：阐述学位论文整体推进情况，核心材料准备情况。}\par
+  \vspace{0.35cm}
+  \MRFixedField{总体进展情况}{15.5cm}{7.81cm}{%
+    {\MRcellfont\setlength{\parindent}{2em}\MROverallProgress\par}%
+  }\par
+  \hspace{1.07cm}{{\MRsubsectionfont （二）重难点分析及拟采取的解决措施}}\par
+  \vspace{0.28cm}\hspace{1.19cm}{\MRcellfont 内容要点：阐述论文重点和难点及拟采取的解决措施。}\par
+  \vspace{0.35cm}
+  {\MRcellfont\setlength{\parindent}{2em}\MRDifficultyAnalysis\par}
+  \vfill
+}
+\long\def\MRPfourFlowContent{%
+  \vspace{0.22cm}\hspace*{1.07cm}{{\MRsubsectionfont （一）总体进展情况}}\par
+  \vspace{0.28cm}\hspace*{1.19cm}{\MRcellfont 内容要点：阐述学位论文整体推进情况，核心材料准备情况。}\par
+  \vspace{0.35cm}
+  \begingroup
+    \leftskip=0pt\relax\rightskip=1.56cm\relax
+    {\MRcellfont\setlength{\parindent}{2em}\MROverallProgress\par}%
+  \endgroup
+  % 至少把第二小标题、提示语和两行正文留在同一页；空间不足时整组移至下页。
+  \Needspace{3.5cm}%
+  \hspace*{1.07cm}{{\MRsubsectionfont （二）重难点分析及拟采取的解决措施}}\par
+  \vspace{0.28cm}\hspace*{1.19cm}{\MRcellfont 内容要点：阐述论文重点和难点及拟采取的解决措施。}\par
+  \vspace{0.35cm}
+  \begingroup
+    \leftskip=0pt\relax\rightskip=1.56cm\relax
+    {\MRcellfont\setlength{\parindent}{2em}\MRDifficultyAnalysis\par}%
+  \endgroup
+}
+
+% -------------------------- Cover --------------------------
+\long\def\USTCMidtermRenderCover{%
+% 封面和说明页采用原 Word 页边距；正文页再切换到表格校准后的边距。
+\newgeometry{top=2.25cm,bottom=2.10cm,left=2.15cm,right=2.05cm,
+  headheight=0pt,headsep=0pt,footskip=1.05cm}
+
+% 封面填写线必须保持单行；在与实际输出完全相同的宋体 20pt 环境中
+% 测量。这些检查不输出任何页面内容。
+{\MRcoverfieldfont
+  \MRCheckLine{封面论文题目}{10.968cm}{\MRThesisTitle}
+  \MRCheckLine{封面学生姓名}{10.968cm}{\MRStudentName}
+  \MRCheckLine{封面学生学号}{10.968cm}{\MRStudentID}
+  \MRCheckLine{封面指导教师}{10.968cm}{\MRAdvisor}
+  \MRCheckLine{封面第二导师}{4.315cm}{\MRSecondAdvisor}
+  \MRCheckLine{封面所在院系}{10.968cm}{\MRDepartment}
+  \MRCheckLine{封面学科专业}{10.968cm}{\MRMajor}
+  \MRCheckLine{封面研究方向}{10.968cm}{\MRResearchArea}
+  \MRCheckLine{封面填表日期}{10.968cm}{\MRFormDate}}
+
+% ============================= 第 1 页：封面 =============================
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{0.61cm}
+  {\MRxingkai\fontsize{26pt}{33pt}\selectfont 中国科学技术大学\par}
+  \vspace{0.18cm}
+  {\MRheiti\fontsize{26pt}{35pt}\selectfont 学术学位研究生学位论文中期报告\par}
+  \vspace{0.12cm}
+  {\MRsongti\fontsize{26pt}{33pt}\selectfont （样表）\par}
+\end{center}
+
+\vspace{0.673cm}
+{\MRcoverfieldfont
+  \MRcoverline{论文题目{\MRcovercolonfont:}}{\MRThesisTitle}
+  \vspace{-3.841pt}
+  \MRcoverline{学生姓名{\MRcovercolonfont:}}{\MRStudentName}
+  \MRcoverline{学生学号{\MRcovercolonfont:}}{\MRStudentID}
+  \MRcoverline{指导教师{\MRcovercolonfont:}}{\MRAdvisor}
+  \hspace*{1.35cm}\makebox[3.039cm][l]{第二导师{\MRcovercolonfont:}}\hspace{0.15cm}%
+    \MRcoveruline{10.90cm}{\makebox[4.315cm][l]{\MRSecondAdvisor}\makebox[2.25cm][c]{（选填）}}\par\vspace{-2.245pt}
+  \MRcoverline{所在院系{\MRcovercolonfont:}}{\MRDepartment}
+  \MRcoverline{学科专业{\MRcovercolonfont:}}{\MRMajor}
+  \MRcoverline{研究方向{\MRcovercolonfont:}}{\MRResearchArea}
+  \MRcoverline{填表日期{\MRcovercolonfont:}}{\MRFormDate}
+}
+
+\vfill
+\begin{center}
+  {\MRkaiti\bfseries\fontsize{15pt}{24pt}\selectfont
+    中国科学技术大学研究生院培养处\par
+    \vspace{0.007cm}
+    二零二五年三月\hspace{0.53cm}制表\par}
+\end{center}
+\vspace*{0.023cm}
+
+}
+
+% -------------------------- Instructions --------------------------
+\long\def\USTCMidtermRenderInstructions{%
+% ============================= 第 2 页：说明 =============================
+\thispagestyle{empty}
+\vspace*{0.70cm}
+\noindent\hspace*{6.25cm}{\MRsongti\bfseries\fontsize{22pt}{32pt}\selectfont
+  说\hspace{1.52em}明}\par
+% 与 WPS 原稿保持标题到首个编号的基线间距（原稿约 59.76 pt；
+% ctex 当前正文基线为约 169.82 pt，需增加约 4.23 pt）。
+\vspace{1.01cm}
+
+% 原 Word 页的列表采用特殊首行缩进，续行反而靠左；逐行固定以保留其换行。
+% 三个首行的字距按 WPS 结果校准，静态行盒比标准正文宽 1.55 pt；
+% 这里只放宽该说明段的诊断阈值，不影响任何用户填写字段的溢出门禁。
+{\hfuzz=1.6pt\MRstkaiti\fontsize{18pt}{24pt}\selectfont
+  \noindent\hspace*{1.96cm}1.\hspace*{0.48cm}\makebox[13.94cm][s]{抓好研究生学位论文中期考核工作是保证学位论}\\[0.12pt]
+  \hspace*{0.69cm}文质量的一个重要环节。为加强对研究生培养的过程管理，\\[0.12pt]
+  \hspace*{0.69cm}规范研究生学位论文的中期进展报告，特印发此表。\\[0.12pt]
+  \hspace*{1.96cm}2.\hspace*{0.48cm}\makebox[13.94cm][s]{研究生需在学科点内报告，听取意见，进行论文中}\\[0.12pt]
+  \hspace*{0.69cm}期考核。\\[0.12pt]
+  \hspace*{1.96cm}3.\hspace*{0.48cm}\makebox[13.94cm][s]{此表在研究生论文中期考核通过后经导师签字后，}\\[0.12pt]
+  \hspace*{0.69cm}交培养单位研究生教学管理办公室存档。\par}
+
+}
+
+% -------------------------- Overview --------------------------
+\long\def\USTCMidtermRenderOverview{%
+% ============================= 第 3 页：简况 =============================
+\newgeometry{top=2.38cm,bottom=1.35cm,left=1.90cm,right=2.0cm,
+  headheight=0pt,headsep=0pt,footskip=1.05cm}
+\pagestyle{MRbody}
+\thispagestyle{MRbodyfirst}
+\setcounter{page}{1}
+\MRsectionlarge{一、简况}
+\vspace{0.4373cm}
+
+% 题目行允许换行，但行高固定；在进入 tabular 前先测量，避免多行题目
+% 把整行悄悄撑大。摘要本身由 MRFixedField 输出并自动检查。
+{\MRtablefont
+  \MRCheckFixedField{中文论文题目}{13.35cm}{1.026cm}{\raggedright\MRTitleCN\strut}
+  \MRCheckFixedField{英文论文题目}{13.35cm}{1.040cm}{\raggedright\MRTitleEN\strut}
+  \MRCheckFixedField{中文关键词}{13.35cm}{0.867cm}{\raggedright\MRKeywordsCN\strut}
+  \MRCheckFixedField{英文关键词}{13.35cm}{1.135cm}{\raggedright\MRKeywordsEN\strut}
+  \MRCheckLine{简况姓名}{2.70cm}{\MRStudentName}
+  \MRCheckLine{简况学号}{3.60cm}{\MRStudentID}
+  \MRCheckLine{简况性别}{2.14cm}{\MRGender}}
+
+% 两个竖排标题的自然高度分别相当于 3.33/2.751 个标准行盒；使用实际
+% 盒高参与 multirow 定位，可保留原来的顶端位置并消除其虚假 vbox 溢出。
+{\MRtablefont\setlength{\tabcolsep}{2.4pt}
+\noindent\makebox[0pt][l]{\hspace*{0.034cm}\begin{tabular}{|C{0.62cm}|C{0.638cm}|C{1.50cm}|C{2.86cm}|C{2.50cm}|C{3.76cm}|C{1.58cm}|C{2.298cm}|}
+\hline
+\multirow{3.33}{*}[-21.3pt]{{\MRdengxian\bfseries\MRvtext{研\\究\\生\\简\\况}}}
+  & \multicolumn{2}{C{2.214cm}|}{姓\quad 名} & \MRStudentName
+ & 学\quad 号 & \MRStudentID & 性\quad 别 & \MRGender\rule{0pt}{0.918cm} \\
+\cline{2-8}
+  & \multicolumn{2}{C{2.214cm}|}{\MRlowercell{学生类别}}
+  & \multicolumn{5}{l|}{\parbox[c][35.634pt][c]{13.52cm}{\hspace*{2.147cm}\MRcheckbox\ 学术学位硕士\hspace{2.10cm}\MRcheckbox\ 学术学位博士}} \\
+\cline{2-8}
+  & \multicolumn{2}{C{2.214cm}|}{\MRlowercell{培养方式}}
+  & \multicolumn{5}{l|}{\parbox[c][35.434pt][c]{13.52cm}{\hspace*{2.147cm}\MRcheckbox\ 全日制\hspace{3.2cm}\MRcheckbox\ 非全日制}} \\
+\hline
+% 按实际字形墨迹而非字体行盒居中：原位置视觉下偏约 8.4 pt。
+\multirow{2.751}{*}[-4.97pt]{{\MRdengxian\bfseries\MRvtext{论\\文\\题\\目}}}
+  & \multicolumn{2}{C{2.214cm}|}{\MRlowercell{中\quad 文}}
+  & \multicolumn{5}{l|}{\parbox[c][35.033pt][c]{13.35cm}{\raggedright\MRTitleCN\strut}} \\
+\cline{2-8}
+  & \multicolumn{2}{C{2.214cm}|}{\MRlowercell{英\quad 文}}
+  & \multicolumn{5}{l|}{\parbox[c][35.434pt][c]{13.35cm}{\raggedright\MRTitleEN\strut}} \\
+\hline
+\raisebox{-10.269cm}[0pt][0pt]{{\MRdengxian\bfseries\MRvtext{论\\文\\摘\\要\\和\\关\\键\\词}}}
+ & \multirow{1}{*}{\raisebox{-7.228cm}[0pt][0pt]{\MRvtext{摘\\要}}}
+  & \multicolumn{6}{L{13.52cm}|}{%
+    \MRFixedField{论文摘要}{13.05cm}{13.781cm}{\vspace{2mm}\MRAbstract}%
+  } \\
+\cline{2-8}
+ & \multirow{3}{*}[-27.18pt]{\MRvtext{关\\键\\词}}
+  & \multicolumn{6}{L{13.52cm}|}{\parbox[c][30.564pt][c]{13.52cm}{\hspace*{-1.98cm}关键词数量三至五个，主题词之间空一格（英文用“ / ”分隔）}} \\
+\cline{3-8}
+  & & \MRlowercell{中文} & \multicolumn{5}{l|}{\parbox[c][31.518pt][c]{13.35cm}{\hspace{0.15cm}\MRKeywordsCN\strut}} \\
+\cline{3-8}
+  & & \MRlowercell{英文} & \multicolumn{5}{l|}{\parbox[c][36.988pt][c]{13.35cm}{\hspace{0.15cm}\MRKeywordsEN\strut}} \\
+\hline
+\end{tabular}}}
+
+}
+
+% -------------------------- Progress --------------------------
+\long\def\USTCMidtermRenderProgress{%
+% =========================== 第 4 页：论文工作进展 ==========================
+\MRsection{二、论文工作进展}
+
+% 短内容按原固定表单输出；只要总体进展超过其旧内框容量，或整页内容
+% 超过旧外框容量，就改用一个直接位于页面流中的连续可分页外框。
+\begingroup
+  \def\MRPfourflow{0}%
+  \MR@measureadaptive{15.5cm}{%
+    {\MRcellfont\setlength{\parindent}{2em}\MROverallProgress\par}%
+  }%
+  \ifdim\MR@adaptiveused>7.81cm\relax\def\MRPfourflow{1}\fi
+  \MR@measureadaptive{17.06cm}{\MRPfourMeasureContent}%
+  \ifdim\MR@adaptiveused>22.59cm\relax\def\MRPfourflow{1}\fi
+  \ifnum\MRPfourflow=1\relax
+    \PackageInfo{middle-report-template}%
+      {第 4 页内容超出原固定版式，已切换为可分页边框}%
+    \endgroup
+    \MRFlowBox{17.06cm}{\MRPfourFlowContent}
+  \else
+    \endgroup
+    \noindent\makebox[0pt][l]{\fbox{%
+      \MRFixedField{论文工作进展整页}{17.06cm}{22.59cm}{\MRPfourFixedContent}%
+    }}
+  \fi
+}
+
+% -------------------------- ResultsPlan --------------------------
+\long\def\USTCMidtermRenderResultsPlan{%
+% ========================= 第 5 页：成果与后续安排 =========================
+\MRsection{三、已取得的与论文研究内容相关的成果}
+\vspace{0.012cm}
+\noindent\MRAdaptiveField{相关研究成果}{16.80cm}{8.13cm}{%
+  \vspace{0.12cm}{\MRcellfont 已发表或已成文待发表的文章目录或其它相关研究成果。（小论文全文请另附）\par}
+  \vspace{0.25cm}{\MRcellfont\setlength{\parindent}{2em}\MRResearchOutputs\par}
+}
+
+% 流式成果框可能恰好结束在页底；标题与后面的自适应框绑定排版。
+\MRAdaptiveSectionField{下一步研究工作安排}{16.80cm}{10.555cm}{%
+  \vspace{0.258cm}\MRsection{四、下一步研究工作安排}%
+}{%
+  \vspace{0.12cm}{\MRcellfont 根据目前论文实际进展，下一步工作安排及时间进度安排。\par}
+  \vspace{0.25cm}{\MRcellfont\setlength{\parindent}{2em}\MRNextPlan\par}
+}
+
+\vspace{0.326cm}
+\hspace*{6.55cm}{\fontsize{12pt}{15pt}\selectfont 研究生本人签名：\MRsiguline{6.35cm}}
+
+\nopagebreak[4]
+\vspace{0.177cm}
+\hspace*{6.55cm}{\fontsize{12pt}{15pt}\selectfont 指导教师（主导师）签名：\MRsiguline{4.66cm}}
+
+\nopagebreak[4]
+\vspace{0.89cm}
+\hspace*{12.05cm}{\fontsize{12pt}{15pt}\selectfont 年\hspace{1.48cm}月\hspace{1.48cm}日}
+
+}
+
+% -------------------------- Review --------------------------
+\long\def\USTCMidtermRenderReview{%
+% ============================= 第 6 页：评审表 =============================
+\thispagestyle{empty}
+\vspace*{-0.90cm}
+\begin{center}
+  {\MRheiti\fontsize{16pt}{24pt}\selectfont
+  中国科学技术大学学术学位研究生学位论文中期考核评审表}
+\end{center}
+\vspace{-0.11cm}
+\vspace{0.54bp}
+
+% WPS 的第 6 页是一个连续的 11 列、15 行表。这里用 TikZ 直接绘制
+% 网格和外框，避免多个 tabular 的规则宽度/合并单元格累计误差。
+% PDF 测得的外框中心线为 x=58.05..540.05、y=99.47..759.42 pt；
+% 内线为 0.48 pt，外线为 1.44 pt。文字仍使用原有用户填写宏。
+% 用零宽度盒放置超出右页边界的 2.4pt 设计宽度，避免 Overfull \\hbox 警告。
+% 评审表采用固定坐标，意见节点不能自动增高；在绘图前检查其可用高度。
+% 95 pt 约对应 6 行正文，40 pt 约对应 2--3 行正文，超出即停止编译。
+\MRCheckFixedField{指导教师意见}{461pt}{95pt}{\MRcellfont\MRAdvisorOpinion}
+\MRCheckFixedField{评审小组意见}{461pt}{40pt}{\MRcellfont\MRReviewOpinion}
+\begingroup\MRcellfont
+\noindent\makebox[0pt][l]{%
+\hspace*{3.486pt}%
+\begin{tikzpicture}[x=1bp,y=-1bp,baseline=(p6base)]
+  \coordinate (p6base) at (0,659.95);
+  \begin{scope}[line cap=butt,line join=miter]
+    % 连续外框和内部水平线（单位 pt）。
+    \draw[line width=1.44bp] (0,0) rectangle (482,659.95);
+    \foreach \yy in {23.52,48.77,74.02,97.77,121.52,145.27,168.27,190.87,214.62,238.37,262.12,285.87,309.62,470.62}{%
+      \draw[line width=.48bp] (.72,\yy) -- (481.28,\yy);}
+    % 基本信息区竖线（第 1--3 行）。
+    \foreach \xx/\ya/\yb in {
+      64.75/0/74.02,152.80/0/23.52,219.45/0/74.02,
+      336.10/0/23.52,401.10/0/23.52,
+      306.00/23.52/74.02,128.55/74.02/145.27}{%
+      \draw[line width=.48bp] (\xx,\ya) -- (\xx,\yb);}
+    % 评审组成员区竖线（第 8--13 行）。
+    \foreach \xx in {92.85,163.90,360.00}{%
+      \draw[line width=.48bp] (\xx,168.27) -- (\xx,309.62);}
+    % 评审结论内嵌表：顶线/中线/底线全宽且闭合。
+    \draw[line width=.48bp] (0,533.52) -- (482,533.52);
+    \draw[line width=.48bp] (0,565.22) -- (356.80,565.22);
+    \draw[line width=.48bp] (0,589.67) -- (482,589.67);
+    \draw[line width=.48bp] (114.05,565.22) -- (114.05,589.67);
+    \draw[line width=.48bp] (222.65,565.22) -- (222.65,589.67);
+    \draw[line width=.48bp] (356.80,533.52) -- (356.80,589.67);
+  \end{scope}
+
+  % 文字层。长字段限制在 461pt 内宽中自动换行。
+  \node[anchor=base] at (32.38,15.78) {{\MRheiti 姓\quad 名}};
+  \node[anchor=base] at (186.13,15.78) {{\MRheiti 学\quad 号}};
+  \node[anchor=base] at (368.60,15.78) {{\MRheiti 性\quad 别}};
+  \node[anchor=base] at (108.78,15.78) {\MRCheckedLine{评审表姓名}{80pt}{\MRStudentName}};
+  \node[anchor=base] at (277.78,15.78) {\MRCheckedLine{评审表学号}{108pt}{\MRStudentID}};
+  \node[anchor=base] at (441.55,15.78) {\MRCheckedLine{评审表性别}{72pt}{\MRGender}};
+  \node[anchor=base] at (32.38,39.90) {{\MRheiti 所在院系}};
+  \node[anchor=base] at (262.73,39.90) {{\MRheiti 学科、专业}};
+  \node[anchor=base] at (142.10,39.90) {\MRCheckedLine{评审表所在院系}{145pt}{\MRDepartment}};
+  \node[anchor=base] at (394.00,39.90) {\MRCheckedLine{评审表学科专业}{140pt}{\MRMajor}};
+  \node[anchor=base] at (32.38,65.10) {{\MRheiti 研究方向}};
+  \node[anchor=base] at (262.73,65.10) {{\MRheiti 指导教师}};
+  \node[anchor=base] at (142.10,65.10) {\MRCheckedLine{评审表研究方向}{145pt}{\MRResearchArea}};
+  \node[anchor=base] at (394.00,65.10) {\MRCheckedLine{评审表指导教师}{140pt}{\MRAdvisor}};
+  \node[anchor=base] at (64.28,89.58) {{\MRheiti 学生类别}};
+  \node[anchor=base] at (305.28,89.01) {\MRcheckbox\ 学术学位硕士\hspace{2.30cm}\MRcheckbox\ 学术学位博士};
+  \node[anchor=base] at (64.28,113.34) {{\MRheiti 拟撰写的学位论文题目}};
+  \node[anchor=base west] at (132.00,113.34) {\MRCheckedLine{评审表论文题目}{340pt}{\MRTitleCN}};
+  \node[anchor=base] at (64.28,137.52) {{\MRheiti 支持论文研究的科研项目}};
+  \node[anchor=base west] at (132.00,137.52) {\MRCheckedLine{评审表科研项目}{340pt}{\MRResearchProjects}};
+  \node[anchor=base] at (241.00,160.50) {{\MRheiti 中期考核评审组成员名单}};
+
+  % 评审组成员表头（下面五行保持空白可填写）。
+  \node[anchor=base] at (46.43,183.30) {{\MRheiti 姓名}};
+  \node[anchor=base] at (128.38,183.30) {{\MRheiti 职称}};
+  \node[anchor=base] at (261.95,183.30) {{\MRheiti 工作单位}};
+  \node[anchor=base] at (421.00,183.30) {{\MRheiti 签名}};
+
+  \node[anchor=base west,inner sep=0pt] at (5.43,319.211) {指导教师意见：};
+  \node[anchor=north west,inner sep=0pt,text width=461pt,align=left] at (8.00,327.511) {\MRAdvisorOpinion};
+  \node[anchor=base west,inner sep=0pt] at (236.43,428.411) {指导教师（主导师）签字：};
+  \node[anchor=base west,inner sep=0pt] at (399.15,459.611) {年\hspace{0.738cm}月\hspace{0.738cm}日};
+
+  \node[anchor=base west,inner sep=0pt] at (5.43,480.251) {评审小组意见：（是否通过中期考核，是否需要修改等）};
+  \node[anchor=north west,inner sep=0pt,text width=461pt,align=left] at (8.00,488.511) {\MRReviewOpinion};
+  \node[anchor=base] at (178.40,550.70) {\bfseries\fontsize{12pt}{15pt}\selectfont\MRcheckbox\ 通过};
+  \node[anchor=base] at (419.25,562.91) {\bfseries\fontsize{12pt}{15pt}\selectfont\MRcheckbox\ 不通过};
+  \node[anchor=base] at (57.05,579.011) {\MRcheckbox\ 优秀};
+  \node[anchor=base] at (168.35,579.011) {\MRcheckbox\ 良好};
+  \node[anchor=base] at (289.73,579.011) {\MRcheckbox\ 一般};
+  \node[anchor=base west,inner sep=0pt] at (269.79,614.891) {评审小组组长签字：};
+  \node[anchor=base west,inner sep=0pt] at (399.15,646.091) {年\hspace{0.738cm}月\hspace{0.738cm}日};
+\end{tikzpicture}}
+\endgroup
+}
+
+\makeatother
+
+\endinput
