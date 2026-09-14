@@ -1,62 +1,66 @@
-# 中国科学技术大学学位论文中期报告 LaTeX 模板
+# 中国科学技术大学学术学位研究生学位论文中期报告 LaTeX 模板
 
-- `main.tex`：唯一需要编辑的文件，填写报告内容并组织六个页面。
-- `format.tex`：版式、字体、表格、容量检查和自动跨页实现，请勿修改。
-- `main.pdf`：使用空白字段编译得到的模板预览（编译验证后生成）。
+从已填写的 `thesis_midterm_ustc` 抽取，保留原报告的封面、说明页、简况表、正文边框、章节层级、图表样式、成果页、工作计划、签名区和评审表。它是现有报告的独立可编辑模板，不代表学校最新官方发布版本。
+
+原姓名、学号、导师、课题、摘要、实验结果、论文专利清单及研究图表均已替换为占位内容。学生类别和培养方式默认不勾选。包中不含原报告 PDF、历史备份或实验数据。
 
 ## 编译
 
-必须使用 XeLaTeX。下面命令假定 PowerShell 当前位于本项目根目录；如果已经位于
-`thesis_midterm_ustc` 目录，则直接运行第二行即可：
+使用 UTF-8 编码和 **XeLaTeX + Biber**。本机已使用 TeX Live 2024 验证。先解压整个目录，再在该目录运行 `build.bat`（Windows），或依次运行：
 
-```powershell
-Set-Location .\thesis_midterm_ustc
-xelatex -interaction=nonstopmode -halt-on-error -file-line-error main.tex
+```sh
+xelatex -interaction=nonstopmode -halt-on-error main.tex
+biber main
+xelatex -interaction=nonstopmode -halt-on-error main.tex
+xelatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-如已安装 `latexmk`，也可运行：
+也可运行 `latexmk -xelatex main.tex`。输出为 `main.pdf`，包内 `template-preview.pdf` 为占位模板的预览。
 
-```powershell
-latexmk -xelatex -halt-on-error main.tex
-```
+为保留原稿字形，使用 Times New Roman、Cambria Math、SimSun、SimHei、FangSong、KaiTi、Microsoft YaHei、STXingkai、STKaiti、DengXian、Segoe UI Symbol 字体。部分字体由 Windows/Office 提供；若缺少字体，请安装合法可用的字体或在 `format.tex` 字体配置区改为本机字体。Linux/macOS/Overleaf 需要相应调整，替换字体会影响版式。
 
-模板依赖 Windows 常见字体：Times New Roman、等线、黑体、宋体、仿宋、楷体、微软雅黑、华文行楷和华文楷体。
+主要宏包包括 ctex、fontspec、xeCJK、unicode-math、amsmath、geometry、TikZ、tcolorbox、biblatex 等；建议使用完整 TeX Live。GB/T 7714-2025 样式已随包附带，不需要原工作区。
 
-## 填写方法
+## 填写位置
 
-只修改 `main.tex` 中的 `\USTCMidtermSet...` 命令参数，并以 UTF-8 保存文件。多段正文可在花括号内用空行或 `\par` 分段。例如：
+| 文件 | 用途 |
+| --- | --- |
+| `data/report-data.tex` | 个人信息、题目、摘要、关键词、勾选项、科研项目及评审意见 |
+| `data/chapters/background.tex` | 背景、目标、动机、总体框架及完成进展 |
+| `data/chapters/work-one.tex` | 研究一的五个小节 |
+| `data/chapters/work-two.tex` | 研究二的五个小节 |
+| `data/chapters/work-three.tex` | 研究三的五个小节 |
+| `data/chapters/progress-plan.tex` | 各项研究待解决措施、成果与后续计划 |
+| `data/references.bib` | 参考文献数据库 |
+| `report-visuals.tex` | 通用表格组件与可编辑技术路线占位图 |
+| `format.tex` | 字体、尺寸、边框、分页和文档装配 |
+
+题目封面用 `\USTCMidtermSetThesisTitleLines{第一行}{第二行}` 手动分行；短题目第二行可留空，同时更新中英文题目字段。封面底部“二零二五年三月 制表”是原表版本日期，个人填表日期在数据文件中设置。
+
+`\USTCMidtermSetStudentCategory{master}` 表示硕士，`doctor` 表示博士；`\USTCMidtermSetStudyMode{fulltime}` 表示全日制，`parttime` 表示非全日制。填空值时均不勾选。评审结论、成员及签名保留空白。
+
+默认沿用三项研究结构，每项的 1—5 小节在各自文件内，第 6 小节由模板自动输出。若增减研究项或重排小节，需同步调整 `format.tex` 中的 `MRRenderDifficultyModel`。如只需自由正文，可将结构化背景和难点导语置空，改用 `\USTCMidtermSetOverallProgress{正文}`、`\USTCMidtermSetDifficultyAnalysis{正文}`。
+
+## 图、表、公式和文献
+
+已包含通用路线图、三线表、公式和一条参考文献示例，均用于说明用法，正式填写时请替换或删除。
+
+插图放入 `figures/`，在正文内容内调用：
 
 ```tex
-\USTCMidtermSetOverallProgress{%
-第一段正文，当前完成度为 95\%。
-
-第二段正文。
-}
+\MRInsertFigure[width=0.9\linewidth]{figures/example.png}{图片说明}{fig:example}
+% 多页 PDF 可用 [width=0.9\linewidth,page=2]
+如图~\ref{fig:example}所示。
 ```
 
-LaTeX 特殊字符需转义，例如 `95\%`、`A\&B`、`C\#`、`x\_1`、`\{x\}`。未经转义的 `%` 会注释其后的整行，常导致 `Runaway argument`。
+表格调用为 `\MRReportTable{表题}{标签}{列格式}{表格内容}{表下注释}`，参见研究一的示例。公式使用 `equation` 环境和 `\label` / `\ref`。正文引用使用 `\cite{文献键}`，并将要输出的键写入 `\USTCMidtermSetProgressBibliographyKeys{键一,键二}`。不要只增加引用而遗漏该文献列表字段。
 
-`ThesisTitle` 用于封面，`TitleCN` 用于简况页和评审表；两者通常填写相同的中文论文题目，但保留为独立字段以兼容原模板。
+## 版式注意
 
-可填写的 setter 如下（名称中的大小写请保持不变）：
+封面字段、摘要、关键词及评审意见使用固定尺寸，超过容量时会报错，应压缩文字或合理调整版式。正文支持跨页及浮动图表；成果与计划独立起页，沿用当前报告格式。成果清单建议控制在一页：原版对超长成果框的边框与页码存在待核对的分页问题，填写长内容后应逐页检查。全文页数会随内容变化。
 
-| 内容 | setter | 使用页面 |
-| --- | --- | --- |
-| 封面论文题目 | `\USTCMidtermSetThesisTitle` | 1 |
-| 姓名、学号、性别 | `\USTCMidtermSetStudentName`、`\USTCMidtermSetStudentID`、`\USTCMidtermSetGender` | 1、3、6 |
-| 导师、第二导师 | `\USTCMidtermSetAdvisor`、`\USTCMidtermSetSecondAdvisor` | 1、6 |
-| 院系、专业、研究方向、日期 | `\USTCMidtermSetDepartment`、`\USTCMidtermSetMajor`、`\USTCMidtermSetResearchArea`、`\USTCMidtermSetFormDate` | 1、6 |
-| 简况页题目/关键词 | `\USTCMidtermSetTitleCN`、`\USTCMidtermSetTitleEN`、`\USTCMidtermSetKeywordsCN`、`\USTCMidtermSetKeywordsEN` | 3 |
-| 摘要 | `\USTCMidtermSetAbstract` | 3 |
-| 工作进展与重难点 | `\USTCMidtermSetOverallProgress`、`\USTCMidtermSetDifficultyAnalysis` | 4 |
-| 研究成果与下一步安排 | `\USTCMidtermSetResearchOutputs`、`\USTCMidtermSetNextPlan` | 5 |
-| 科研项目、导师意见、评审小组意见 | `\USTCMidtermSetResearchProjects`、`\USTCMidtermSetAdvisorOpinion`、`\USTCMidtermSetReviewOpinion` | 6 |
+特殊字符使用 LaTeX 转义，例如 `\%`、`\_`、`\&`、`\#`。不要删除字段参数的花括号。正式使用前请搜索“待填写”“占位”“示例”，并检查所有图表、引用、签名位置及页码。
 
-学生类别、培养方式以及评审结论区域保留为原表的纸面复选框，打印后手工勾选；本模板不把它们伪装成可交互的 PDF 表单。
+## 许可
 
-## 分页与容量
-
-- 第 4 页“论文工作进展”和第 5 页“成果与后续安排”采用自适应流式布局；内容超过原固定框后会自动切换到可分页边框，并把后续页面顺延。
-- 第 3 页摘要和第 6 页两处意见区必须保持原表固定容量；超出时编译会明确报错，避免文字越框。
-- 单行字段（封面信息、姓名、学号等）过长时也会报错或预警。
-- 会被预排测量的长字段应只放普通文本、段落、列表和常规公式；不要放浮动体、脚注、计数器修改、写文件命令等带副作用的内容。
+保留原模板的 MIT `LICENSE`。随附参考文献样式使用 LPPL 1.3c 或后续版本，来源与版本见 `vendor/biblatex-gb7714-2025/README.md`。字体不随包分发。

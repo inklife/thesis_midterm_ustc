@@ -1,0 +1,44 @@
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{MRnavy}{HTML}{244761}
+\definecolor{MRteal}{HTML}{287C80}
+\definecolor{MRrust}{HTML}{A7663E}
+\tikzset{
+  MRbox/.style={draw=MRnavy!70,fill=MRnavy!4,rounded corners=2pt,
+    align=center,minimum height=0.9cm,text width=2.6cm,inner sep=5pt,
+    font=\MRsongti\fontsize{10pt}{14pt}\selectfont,
+    execute at begin node={\setlength{\parindent}{0pt}\linespread{1}\selectfont}},
+  MRarrow/.style={-{Stealth[length=2mm]},draw=MRnavy,line width=0.65pt},
+  MRnote/.style={align=center,font=\MRsongti\fontsize{9pt}{12pt}\selectfont,
+    execute at begin node={\setlength{\parindent}{0pt}\linespread{1}\selectfont}}
+}
+\newcommand{\MRReportTable}[5]{%
+  \begin{MRVisualBlock}
+    \centering\refstepcounter{table}\label{#2}
+    {\MRcellfont 表~\thetable\quad #1\par}\vspace{\MRTableCaptionSkip}\nointerlineskip
+    {\MRtablefont\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{5pt}
+      \begin{tabular}{#3}\toprule #4\bottomrule\end{tabular}\par}
+    \if\relax\detokenize{#5}\relax\else
+      \vspace{\MRTableNoteSkip}\nointerlineskip
+      {\centering\MRsongti\fontsize{9pt}{13pt}\selectfont 注：#5\par}%
+    \fi
+  \end{MRVisualBlock}}
+\newenvironment{MRDiagram}{%
+  \begin{MRVisualBlock}
+}{\end{MRVisualBlock}}
+
+
+% 通用技术路线占位图：可修改节点文字，也可删除调用。
+\newcommand{\MRRoadmapFigure}{%
+  \begin{MRDiagram}
+  \begin{tikzpicture}
+    \node[MRbox] (problem) {研究问题};
+    \node[MRbox,right=0.7cm of problem] (method) {研究方法};
+    \node[MRbox,right=0.7cm of method] (verify) {实验与验证};
+    \node[MRbox,below=0.8cm of method] (result) {阶段成果与后续改进};
+    \draw[MRarrow] (problem) -- (method);
+    \draw[MRarrow] (method) -- (verify);
+    \draw[MRarrow] (verify.south) |- (result.east);
+  \end{tikzpicture}
+  \par\MRFigureCaption[fig:roadmap]{技术路线（占位示例，请替换）}
+  \end{MRDiagram}}

@@ -1,6 +1,5 @@
 % 中国科学技术大学学术学位研究生学位论文中期报告模板
-% 本文件只负责格式与排版实现；作者请仅编辑 main.tex。
-% 版式金样：../中期报告模板.tex 与 ../中期报告模板.pdf
+% 本文件只负责格式与排版实现；作者主要编辑 data/report-data.tex 和 data/chapters/。
 
 \usepackage[a4paper,top=2.38cm,bottom=1.35cm,left=1.90cm,right=2.0cm,
   headheight=0pt,headsep=0pt,footskip=1.05cm]{geometry}
@@ -9,21 +8,39 @@
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{makecell}
+\usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{float}
+\usepackage{placeins}
 \usepackage{amssymb}
+\usepackage{unicode-math}
 \usepackage{fancyhdr}
 \usepackage{calc}
 \usepackage{tikz}
 % 第 4、5 页在内容超出原 Word 固定框时需要可分页边框；
 % 空白/短内容仍走下方的原固定高度路径，以保持原稿几何。
 \usepackage{tcolorbox}
-\tcbuselibrary{breakable}
+\tcbuselibrary{breakable,skins}
 % 防止流式模式中的小节标题或签名块孤立在页底。
 \usepackage{needspace}
 
+% 参考文献视图：固定使用项目内随附的 GB/T 7714-2025 顺序编码样式，
+% 避免不同机器上的 TeX Live 版本改变著录结果。2025 版要求中括号和句点
+% 保持半角，其余著录标点使用全角，因此显式选择 mixed 标点模式。
+\makeatletter
+\def\input@path{{./vendor/biblatex-gb7714-2025/}}
+\makeatother
+\usepackage[
+  backend=biber,
+  style=gb7714-2025,
+  sorting=none,
+  gbpunctwidth=mixed
+]{biblatex}
+
 % 源文件使用等线、黑体、宋体和楷体；这些字体均为 Windows 常见字体。
 \setmainfont{Times New Roman}
-\setCJKmainfont{DengXian}[AutoFakeBold=true]
+\setmathfont{Cambria Math}
+\setCJKmainfont{SimSun}[AutoFakeBold=true]
 \setCJKsansfont{SimHei}
 \setCJKmonofont{FangSong}
 \newCJKfontfamily\MRheiti{SimHei}[AutoFakeBold=true]
@@ -34,6 +51,7 @@
 \newCJKfontfamily\MRstkaiti{STKaiti}
 \newCJKfontfamily\MRdengxian{DengXian}[AutoFakeBold=true]
 \newfontfamily\MRboxfont{DengXian}[AutoFakeBold=true]
+\newfontfamily\MRcheckedboxfont{Segoe UI Symbol}
 % 封面标签中的 ASCII 冒号在 Word 中随宋体输出（宽度约半个汉字）；
 % 单独指定普通字体，避免 xeCJK 将其回退为 Times New Roman。
 \newfontfamily\MRcovercolonfont{SimSun}
@@ -48,8 +66,10 @@
 \setlength{\fboxrule}{0.4pt}
 
 % ======================== 模板字段与公共接口 ========================
-% 字段存储由 format.tex 管理；作者在 main.tex 中只调用 USTCMidtermSet... 命令。
+% 字段存储由 format.tex 管理；作者在数据文件中调用 USTCMidtermSet... 命令。
 \newcommand{\MRThesisTitle}{}
+\newcommand{\MRThesisTitleLineOne}{}
+\newcommand{\MRThesisTitleLineTwo}{}
 \newcommand{\MRStudentName}{}
 \newcommand{\MRStudentID}{}
 \newcommand{\MRGender}{}
@@ -71,9 +91,29 @@
 \newcommand{\MRResearchProjects}{}
 \newcommand{\MRAdvisorOpinion}{}
 \newcommand{\MRReviewOpinion}{}
-
+\newcommand{\MRProgressBackground}{}
+\newcommand{\MRProgressMotivation}{}
+\newcommand{\MRProgressWorkOneTitle}{}
+\newcommand{\MRProgressWorkOneContent}{}
+\newcommand{\MRProgressWorkTwoTitle}{}
+\newcommand{\MRProgressWorkTwoContent}{}
+\newcommand{\MRProgressWorkThreeTitle}{}
+\newcommand{\MRProgressWorkThreeContent}{}
+\newcommand{\MRProgressSummary}{}
+\newcommand{\MRProgressReferences}{}
+\newcommand{\MRProgressBibliographyKeys}{}
+\newcommand{\MRDifficultyIntro}{}
+\newcommand{\MRDifficultyOneTitle}{}
+\newcommand{\MRDifficultyOneContent}{}
+\newcommand{\MRDifficultyTwoTitle}{}
+\newcommand{\MRDifficultyTwoContent}{}
+\newcommand{\MRDifficultyThreeTitle}{}
+\newcommand{\MRDifficultyThreeContent}{}
 % 所有 setter 均允许多段正文；这里只保存 token，不提前展开用户内容。
 \long\def\USTCMidtermSetThesisTitle#1{\gdef\MRThesisTitle{#1}}
+\long\def\USTCMidtermSetThesisTitleLines#1#2{%
+  \gdef\MRThesisTitleLineOne{#1}\gdef\MRThesisTitleLineTwo{#2}%
+  \gdef\MRThesisTitle{#1#2}}
 \long\def\USTCMidtermSetStudentName#1{\gdef\MRStudentName{#1}}
 \long\def\USTCMidtermSetStudentID#1{\gdef\MRStudentID{#1}}
 \long\def\USTCMidtermSetGender#1{\gdef\MRGender{#1}}
@@ -95,12 +135,34 @@
 \long\def\USTCMidtermSetResearchProjects#1{\gdef\MRResearchProjects{#1}}
 \long\def\USTCMidtermSetAdvisorOpinion#1{\gdef\MRAdvisorOpinion{#1}}
 \long\def\USTCMidtermSetReviewOpinion#1{\gdef\MRReviewOpinion{#1}}
+\long\def\USTCMidtermSetProgressBackground#1{\gdef\MRProgressBackground{#1}}
+\long\def\USTCMidtermSetProgressMotivation#1{\gdef\MRProgressMotivation{#1}}
+\long\def\USTCMidtermSetProgressWorkOne#1#2{\gdef\MRProgressWorkOneTitle{#1}\gdef\MRProgressWorkOneContent{#2}}
+\long\def\USTCMidtermSetProgressWorkTwo#1#2{\gdef\MRProgressWorkTwoTitle{#1}\gdef\MRProgressWorkTwoContent{#2}}
+\long\def\USTCMidtermSetProgressWorkThree#1#2{\gdef\MRProgressWorkThreeTitle{#1}\gdef\MRProgressWorkThreeContent{#2}}
+\long\def\USTCMidtermSetProgressSummary#1{\gdef\MRProgressSummary{#1}}
+\long\def\USTCMidtermSetProgressReferences#1{\gdef\MRProgressReferences{#1}}
+\long\def\USTCMidtermSetProgressBibliographyKeys#1{\gdef\MRProgressBibliographyKeys{#1}}
+\long\def\USTCMidtermSetDifficultyIntro#1{\gdef\MRDifficultyIntro{#1}}
+\long\def\USTCMidtermSetDifficultyOne#1#2{\gdef\MRDifficultyOneTitle{#1}\gdef\MRDifficultyOneContent{#2}}
+\long\def\USTCMidtermSetDifficultyTwo#1#2{\gdef\MRDifficultyTwoTitle{#1}\gdef\MRDifficultyTwoContent{#2}}
+\long\def\USTCMidtermSetDifficultyThree#1#2{\gdef\MRDifficultyThreeTitle{#1}\gdef\MRDifficultyThreeContent{#2}}
+
+% 留空时不勾选；两处学生类别共用同一字段。
+\newcommand{\MRStudentCategory}{}
+\newcommand{\MRStudyMode}{}
+\newcommand{\USTCMidtermSetStudentCategory}[1]{\gdef\MRStudentCategory{#1}}
+\newcommand{\USTCMidtermSetStudyMode}[1]{\gdef\MRStudyMode{#1}}
+\newcommand{\MRCategoryBox}[1]{\ifdefstring{\MRStudentCategory}{#1}{\MRcheckedbox}{\MRcheckbox}}
+\newcommand{\MRStudyModeBox}[1]{\ifdefstring{\MRStudyMode}{#1}{\MRcheckedbox}{\MRcheckbox}}
+
 % ====================================================================
 
 
 % Word/WPS 输出中的复选框是等线文字 glyph，而不是数学字体方框；
 % 字符后的附加间距用于匹配原表中 10.45 pt 方框与正文的实际间隔。
 \newcommand{\MRcheckbox}{\raisebox{0.12ex}{{\MRboxfont □}}\hspace{2.65pt}}
+\newcommand{\MRcheckedbox}{\raisebox{0.12ex}{{\MRcheckedboxfont ☑}}\hspace{2.65pt}}
 % Word 的竖排单元格行距较紧；缩短逐字堆叠的行距，避免“论文题目”等越界。
 \newcommand{\MRvtext}[1]{%
   \begingroup\renewcommand{\arraystretch}{0.62}\shortstack[c]{#1}\endgroup}
@@ -111,7 +173,7 @@
 % 封面横线贴近文字基线；只移动横线本身并保留原行盒高度。
 \newcommand{\MRcoveruline}[2]{%
   \makebox[0pt][l]{\smash{\raisebox{11.32pt}{\MRuline{#1}{}}}}%
-  \makebox[#1][l]{\strut #2}%
+  \makebox[#1][c]{\strut #2}%
   \makebox[0pt][l]{\vphantom{\MRuline{#1}{}}}}
 % 签名区只移动横线，保留原有行高以稳定日期位置。
 \newcommand{\MRsiguline}[1]{%
@@ -121,14 +183,23 @@
   \hspace*{1.35cm}\makebox[3.039cm][l]{\MRsongti #1}\hspace{0.15cm}\MRcoveruline{10.968cm}{#2}\par\vspace{-2.245pt}}
 % Word 原表的节标题行框较紧；正文内容从标题顶端下移约 8 mm 后即接表框。
 \newcommand{\MRsection}[1]{\hspace*{0.20cm}{\MRheiti\fontsize{15pt}{15pt}\selectfont #1}\par\vspace{-0.17cm}}
+\newcommand{\MRmainsection}[1]{{\MRheiti\fontsize{15pt}{18pt}\selectfont #1}\par}
 % 第 3 页的“一、简况”在 Word 中单独使用 16 pt 黑体；其它节标题仍为 15 pt。
 % 覆盖层只校准字形基线，phantom 保留原行盒，避免标题微调连带移动表格。
 \newcommand{\MRsectionlarge}[1]{\hspace*{0.20cm}{\MRheiti\fontsize{16pt}{15pt}\selectfont
   \makebox[0pt][l]{\smash{\raisebox{-0.39pt}{#1}}}\phantom{#1}}\par\vspace{-0.17cm}}
-\newcommand{\MRcellfont}{\fontsize{10.5pt}{15pt}\selectfont}
+\newcommand{\MRcellfont}{\MRsongti\fontsize{10.7pt}{18pt}\selectfont}
 % 第 3 页表格及第 4 页小标题在参考 PDF 中由宋体绘制；第 6 页仍保留等线。
 \newcommand{\MRtablefont}{\MRsongti\fontsize{10.5pt}{15pt}\selectfont}
 \newcommand{\MRsubsectionfont}{\MRsongti\fontsize{14pt}{20pt}\selectfont}
+\newcommand{\MRbodysectionfont}{\MRsongti\bfseries\fontsize{14pt}{20pt}\selectfont}
+\newcommand{\MRbodysubsectionfont}{\MRsongti\bfseries\fontsize{12pt}{18pt}\selectfont}
+\newcommand{\MRBodyHeading}[1]{%
+  \par\Needspace{2.5cm}\vspace{0.18cm}{\setlength{\parindent}{0pt}\MRbodysectionfont\noindent #1\par}%
+  \nobreak\vspace{0.10cm}\nobreak}
+\newcommand{\MRBodySubheading}[1]{%
+  \par\vspace{0.10cm}{\setlength{\parindent}{0pt}\MRbodysubsectionfont\noindent #1\par}%
+  \nobreak\vspace{0.06cm}\nobreak}
 % array 的 m 列与固定高度 parbox 的基线模型略有不同；在不改变行高的前提下
 % 将短标签下移 1.15 pt，使其视觉中心与同一行的填写区一致。
 \newcommand{\MRlowercell}[1]{%
@@ -239,9 +310,9 @@
 \long\def\MRFlowBox#1#2{%
   \begin{tcolorbox}[%
     breakable,
-    width=\dimexpr#1+2\fboxsep+2\fboxrule\relax,
-    enlarge left by=0pt,
-    enlarge right by=\dimexpr\linewidth-#1-2\fboxsep-2\fboxrule\relax,
+    enhanced jigsaw,
+    width=\linewidth,
+    enlarge left by=0pt,enlarge right by=0pt,
     boxrule=\fboxrule,
     boxsep=\fboxsep,
     left=0pt,right=0pt,top=0pt,bottom=0pt,
@@ -252,12 +323,63 @@
     before skip=0pt,after skip=0pt,
     topsep at break=0pt,bottomsep at break=0pt,
     lines before break=2,
-    % 页脚在 MRbody 样式中上移；负 enlargepage 给流式片段预留约 56 pt
-    % 的安全带，避免续页边框压到页码。该值只影响分页，不移动页脚。
-    enlargepage=-56pt,
+    % 正文页几何已直接预留页脚区域；不再人为缩短可用页高。
+    enlargepage=0pt,
     toprule at break=\fboxrule,bottomrule at break=\fboxrule
   ]#2\end{tcolorbox}%
 }
+
+\newif\ifMRProgressFrame
+\newlength{\MRProgressFirstTop}
+\newlength{\MRProgressContentWidth}
+\newlength{\MRProgressFrameInset}
+\setlength{\MRProgressFrameInset}{\dimexpr\fboxsep+\fboxrule\relax}
+\newcommand{\MRProgressLineSpread}{1}
+\newcommand{\MRProgressFirstPage}{0}
+\AddToHook{shipout/background}{%
+  \ifMRProgressFrame
+    \begin{tikzpicture}[remember picture,overlay]
+      \ifnum\value{page}=\MRProgressFirstPage\relax
+        \draw[line width=\fboxrule]
+          ([xshift=2.10cm,yshift=-\MRProgressFirstTop]current page.north west)
+          rectangle ([xshift=-2.0cm,yshift=2.60cm]current page.south east);
+      \else
+        \draw[line width=\fboxrule]
+          ([xshift=2.10cm,yshift=-2.38cm]current page.north west)
+          rectangle ([xshift=-2.0cm,yshift=2.60cm]current page.south east);
+      \fi
+    \end{tikzpicture}%
+  \fi}
+\long\def\MRPageFlowBox#1{%
+  \par\begingroup
+    \linespread{\MRProgressLineSpread}\selectfont\raggedbottom
+    \setlength{\emergencystretch}{2em}%
+    \setlength{\MRProgressFirstTop}{\dimexpr2.38cm+\MRProgressFrameInset+\pagetotal\relax}%
+    \setlength{\MRProgressContentWidth}{\dimexpr\textwidth-2\MRProgressFrameInset\relax}%
+    \xdef\MRProgressFirstPage{\number\value{page}}%
+    \global\MRProgressFrametrue
+    \setlength{\textfloatsep}{\MRVisualBlockSkip}%
+    \setlength{\intextsep}{\MRVisualBlockSkip}%
+    \setlength{\floatsep}{\MRVisualBlockSkip}%
+    \setlength{\@fptop}{0pt}%
+    \setlength{\@fpsep}{\MRVisualBlockSkip}%
+    \setlength{\@fpbot}{0pt plus 1fil}%
+    \renewcommand{\topfraction}{0.9}%
+    \renewcommand{\bottomfraction}{0.85}%
+    \renewcommand{\textfraction}{0.08}%
+    \renewcommand{\floatpagefraction}{0.9}%
+    \setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}%
+    \begin{list}{}{%
+      \setlength{\leftmargin}{\MRProgressFrameInset}%
+      \setlength{\rightmargin}{\leftmargin}%
+      \setlength{\topsep}{\fboxsep}\setlength{\partopsep}{0pt}%
+      \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}%
+      \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}}
+      \item[]#1%
+    \end{list}%
+    \clearpage
+    \global\MRProgressFramefalse
+  \endgroup}
 
 % 普通正文区域的自适应框：短内容保留固定高度，超量内容改用可分页框。
 % #1 字段名，#2 内容宽度，#3 原固定高度，#4 内容。
@@ -331,8 +453,8 @@
   \fancyhf{}
   \renewcommand{\headrulewidth}{0pt}
   \renewcommand{\footrulewidth}{0pt}
-  % Word 第 4—5 页的页码比普通 LaTeX 页脚高约 16 mm。
-  \fancyfoot[C]{\smash{\raisebox{1.61cm}{\hspace*{0.10cm}\fontsize{10.5pt}{12pt}\selectfont\thepage}}}
+  % 与简况页一致：页码位于矩形下框之外、页面中下部居中。
+  \fancyfoot[C]{\smash{\raisebox{-0.39cm}{\hspace*{0.10cm}\fontsize{10.5pt}{12pt}\selectfont\thepage}}}
 }
 \fancypagestyle{MRbodyfirst}{%
   \fancyhf{}
@@ -346,6 +468,95 @@
 \makeatletter
 
 % 第 4 页复合内容的测量、固定框与流式框版本。
+\long\def\MRBodyText#1{%
+  \begingroup\MRcellfont\setlength{\parindent}{2em}%
+    \clubpenalty=10000\widowpenalty=10000\displaywidowpenalty=10000%
+    \leftskip=0pt\relax\rightskip=0pt\relax #1\par
+  \endgroup}
+
+\newlength{\MRVisualBlockSkip}
+\setlength{\MRVisualBlockSkip}{8pt}
+\newfloat{MRvisual}{htb}{lomrv}
+\newenvironment{MRVisualBlock}[1][!htb]{%
+  \par\begin{MRvisual}[#1]\centering
+  \begin{minipage}{\MRProgressContentWidth}
+    \centering\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+}{\end{minipage}\end{MRvisual}}
+
+\newlength{\MRFigureCaptionBeforeSkip}
+\setlength{\MRFigureCaptionBeforeSkip}{6pt}
+\newlength{\MRFileFigureCaptionBeforeSkip}
+\setlength{\MRFileFigureCaptionBeforeSkip}{0pt}
+\newlength{\MRTableCaptionSkip}
+\setlength{\MRTableCaptionSkip}{2pt}
+\newlength{\MRTableNoteSkip}
+\setlength{\MRTableNoteSkip}{3pt}
+\newcommand{\MRFigureCaption}[2][]{%
+  \par
+  \refstepcounter{figure}%
+  \nobreak\vspace{\MRFigureCaptionBeforeSkip}\nointerlineskip
+  {\MRcellfont 图~\thefigure\quad #2\par}%
+  \if\relax\detokenize{#1}\relax\else\label{#1}\fi}
+
+% 文件插图（PNG/JPG/PDF）预置：
+% \MRInsertFigure[graphicx 选项]{文件}{图题}{label}
+% PDF 指定页示例见 README。图片与图题整体不可拆分，外层正文仍可流式分页。
+\newcommand{\MRInsertFigure}[4][width=0.82\linewidth]{%
+  \begin{MRVisualBlock}
+    \setlength{\MRFigureCaptionBeforeSkip}{\MRFileFigureCaptionBeforeSkip}%
+    \includegraphics[#1]{#2}\par
+    \MRFigureCaption[#4]{#3}%
+  \end{MRVisualBlock}}
+
+% 参考文献视图。数据层只给出 citation key；编号、标点、悬挂缩进、
+% 字体和跨页均由这里统一控制。无 key 时保留原文本坑位作为兼容回退。
+\long\def\MRRenderProgressBibliography{%
+  \MRBodyText{\MRProgressReferences}%
+  \ifx\MRProgressBibliographyKeys\@empty\else
+    \begingroup
+      \expandafter\nocite\expandafter{\MRProgressBibliographyKeys}%
+      \renewcommand*{\bibfont}{\MRcellfont}%
+      \setlength{\bibitemsep}{0.08cm}%
+      \setlength{\bibparsep}{0pt}%
+      \printbibliography[heading=none]%
+    \endgroup
+  \fi}
+
+% 结构化 ViewModel：数据文件只填写语义字段，编号、层级和字体由视图统一生成。
+\long\def\MRRenderProgressModel{%
+  \ifx\MRProgressBackground\@empty
+    \MRBodyText{\MROverallProgress}% 兼容旧数据文件
+  \else
+    \MRBodyHeading{1. 研究背景与研究目标}%
+    \MRBodyText{\MRProgressBackground}%
+    \MRBodyHeading{2. 研究动机}%
+    \MRBodyText{\MRProgressMotivation}%
+    \MRBodyHeading{3. 统一框架与研究内容}%
+    \MRBodyText{\MRProgressSummary}%
+    \FloatBarrier
+    \MRBodyHeading{4. 国内外主要参考文献}%
+    \MRRenderProgressBibliography
+  \fi}
+
+\long\def\MRRenderDifficultyModel{%
+  \ifx\MRDifficultyIntro\@empty
+    \MRBodyText{\MRDifficultyAnalysis}% 兼容旧数据文件
+  \else
+    \MRBodyText{\MRDifficultyIntro}%
+    \MRBodyHeading{1. \MRProgressWorkOneTitle}%
+    \MRBodyText{\MRProgressWorkOneContent}%
+    \MRBodySubheading{1.6 待解决问题与拟采取措施}%
+    \MRBodyText{\MRDifficultyOneContent}%
+    \MRBodyHeading{2. \MRProgressWorkTwoTitle}%
+    \MRBodyText{\MRProgressWorkTwoContent}%
+    \MRBodySubheading{2.6 待解决问题与拟采取措施}%
+    \MRBodyText{\MRDifficultyTwoContent}%
+    \MRBodyHeading{3. \MRProgressWorkThreeTitle}%
+    \MRBodyText{\MRProgressWorkThreeContent}%
+    \MRBodySubheading{3.6 待解决问题与拟采取措施}%
+    \MRBodyText{\MRDifficultyThreeContent}%
+  \fi}
+
 \long\def\MRPfourMeasureContent{%
   \vspace{0.22cm}\hspace{1.07cm}{{\MRsubsectionfont （一）总体进展情况}}\par
   \vspace{0.28cm}\hspace{1.19cm}{\MRcellfont 内容要点：阐述学位论文整体推进情况，核心材料准备情况。}\par
@@ -373,22 +584,14 @@
   \vfill
 }
 \long\def\MRPfourFlowContent{%
-  \vspace{0.22cm}\hspace*{1.07cm}{{\MRsubsectionfont （一）总体进展情况}}\par
-  \vspace{0.28cm}\hspace*{1.19cm}{\MRcellfont 内容要点：阐述学位论文整体推进情况，核心材料准备情况。}\par
-  \vspace{0.35cm}
-  \begingroup
-    \leftskip=0pt\relax\rightskip=1.56cm\relax
-    {\MRcellfont\setlength{\parindent}{2em}\MROverallProgress\par}%
-  \endgroup
+  \vspace{0.10cm}\hspace*{0.34cm}{{\MRsubsectionfont\bfseries （一）总体进展情况}}\par
+  \vspace{0.08cm}
+  \MRRenderProgressModel
   % 至少把第二小标题、提示语和两行正文留在同一页；空间不足时整组移至下页。
   \Needspace{3.5cm}%
-  \hspace*{1.07cm}{{\MRsubsectionfont （二）重难点分析及拟采取的解决措施}}\par
-  \vspace{0.28cm}\hspace*{1.19cm}{\MRcellfont 内容要点：阐述论文重点和难点及拟采取的解决措施。}\par
-  \vspace{0.35cm}
-  \begingroup
-    \leftskip=0pt\relax\rightskip=1.56cm\relax
-    {\MRcellfont\setlength{\parindent}{2em}\MRDifficultyAnalysis\par}%
-  \endgroup
+  \vspace{0.15cm}\hspace*{0.34cm}{{\MRsubsectionfont\bfseries （二）重难点分析及拟采取的解决措施}}\par
+  \vspace{0.08cm}
+  \MRRenderDifficultyModel
 }
 
 % -------------------------- Cover --------------------------
@@ -400,7 +603,8 @@
 % 封面填写线必须保持单行；在与实际输出完全相同的宋体 20pt 环境中
 % 测量。这些检查不输出任何页面内容。
 {\MRcoverfieldfont
-  \MRCheckLine{封面论文题目}{10.968cm}{\MRThesisTitle}
+  \MRCheckLine{封面论文题目第一行}{10.968cm}{\MRThesisTitleLineOne}
+  \MRCheckLine{封面论文题目第二行}{10.968cm}{\MRThesisTitleLineTwo}
   \MRCheckLine{封面学生姓名}{10.968cm}{\MRStudentName}
   \MRCheckLine{封面学生学号}{10.968cm}{\MRStudentID}
   \MRCheckLine{封面指导教师}{10.968cm}{\MRAdvisor}
@@ -417,19 +621,17 @@
   {\MRxingkai\fontsize{26pt}{33pt}\selectfont 中国科学技术大学\par}
   \vspace{0.18cm}
   {\MRheiti\fontsize{26pt}{35pt}\selectfont 学术学位研究生学位论文中期报告\par}
-  \vspace{0.12cm}
-  {\MRsongti\fontsize{26pt}{33pt}\selectfont （样表）\par}
 \end{center}
 
-\vspace{0.673cm}
+\vspace{0.78cm}
 {\MRcoverfieldfont
-  \MRcoverline{论文题目{\MRcovercolonfont:}}{\MRThesisTitle}
-  \vspace{-3.841pt}
+  \MRcoverline{论文题目{\MRcovercolonfont:}}{\MRThesisTitleLineOne}
+  \MRcoverline{}{\MRThesisTitleLineTwo}
   \MRcoverline{学生姓名{\MRcovercolonfont:}}{\MRStudentName}
   \MRcoverline{学生学号{\MRcovercolonfont:}}{\MRStudentID}
   \MRcoverline{指导教师{\MRcovercolonfont:}}{\MRAdvisor}
   \hspace*{1.35cm}\makebox[3.039cm][l]{第二导师{\MRcovercolonfont:}}\hspace{0.15cm}%
-    \MRcoveruline{10.90cm}{\makebox[4.315cm][l]{\MRSecondAdvisor}\makebox[2.25cm][c]{（选填）}}\par\vspace{-2.245pt}
+    \MRcoveruline{10.90cm}{\MRSecondAdvisor\quad（选填）}\par\vspace{-2.245pt}
   \MRcoverline{所在院系{\MRcovercolonfont:}}{\MRDepartment}
   \MRcoverline{学科专业{\MRcovercolonfont:}}{\MRMajor}
   \MRcoverline{研究方向{\MRcovercolonfont:}}{\MRResearchArea}
@@ -501,13 +703,14 @@
 \hline
 \multirow{3.33}{*}[-21.3pt]{{\MRdengxian\bfseries\MRvtext{研\\究\\生\\简\\况}}}
   & \multicolumn{2}{C{2.214cm}|}{姓\quad 名} & \MRStudentName
- & 学\quad 号 & \MRStudentID & 性\quad 别 & \MRGender\rule{0pt}{0.918cm} \\
+ & 学\quad 号 & \MRStudentID & 性\quad 别
+ & \raisebox{6.2pt}[0pt][0pt]{\MRGender}\rule{0pt}{0.918cm} \\
 \cline{2-8}
   & \multicolumn{2}{C{2.214cm}|}{\MRlowercell{学生类别}}
-  & \multicolumn{5}{l|}{\parbox[c][35.634pt][c]{13.52cm}{\hspace*{2.147cm}\MRcheckbox\ 学术学位硕士\hspace{2.10cm}\MRcheckbox\ 学术学位博士}} \\
+  & \multicolumn{5}{l|}{\parbox[c][35.634pt][c]{13.52cm}{\hspace*{2.147cm}\MRCategoryBox{master}\ 学术学位硕士\hspace{2.10cm}\MRCategoryBox{doctor}\ 学术学位博士}} \\
 \cline{2-8}
   & \multicolumn{2}{C{2.214cm}|}{\MRlowercell{培养方式}}
-  & \multicolumn{5}{l|}{\parbox[c][35.434pt][c]{13.52cm}{\hspace*{2.147cm}\MRcheckbox\ 全日制\hspace{3.2cm}\MRcheckbox\ 非全日制}} \\
+  & \multicolumn{5}{l|}{\parbox[c][35.434pt][c]{13.52cm}{\hspace*{2.147cm}\MRStudyModeBox{fulltime}\ 全日制\hspace{3.2cm}\MRStudyModeBox{parttime}\ 非全日制}} \\
 \hline
 % 按实际字形墨迹而非字体行盒居中：原位置视觉下偏约 8.4 pt。
 \multirow{2.751}{*}[-4.97pt]{{\MRdengxian\bfseries\MRvtext{论\\文\\题\\目}}}
@@ -519,8 +722,11 @@
 \hline
 \raisebox{-10.269cm}[0pt][0pt]{{\MRdengxian\bfseries\MRvtext{论\\文\\摘\\要\\和\\关\\键\\词}}}
  & \multirow{1}{*}{\raisebox{-7.228cm}[0pt][0pt]{\MRvtext{摘\\要}}}
-  & \multicolumn{6}{L{13.52cm}|}{%
-    \MRFixedField{论文摘要}{13.05cm}{13.781cm}{\vspace{2mm}\MRAbstract}%
+  & \multicolumn{6}{@{\hspace{\fboxsep}}L{\dimexpr14.498cm+12\tabcolsep+5\arrayrulewidth-2\fboxsep\relax}@{\hspace{\fboxsep}}|}{%
+    % 像正文流式框一样，在摘要文字区左右各保留约一个 \fboxsep 的视觉留白。
+    \MRFixedField{论文摘要}{\linewidth}{13.781cm}{%
+      \vspace{2mm}\leftskip=0pt\relax\rightskip=0pt\relax
+      \setlength{\parindent}{2em}\MRAbstract}%
   } \\
 \cline{2-8}
  & \multirow{3}{*}[-27.18pt]{\MRvtext{关\\键\\词}}
@@ -537,50 +743,40 @@
 % -------------------------- Progress --------------------------
 \long\def\USTCMidtermRenderProgress{%
 % =========================== 第 4 页：论文工作进展 ==========================
-\MRsection{二、论文工作进展}
-
-% 短内容按原固定表单输出；只要总体进展超过其旧内框容量，或整页内容
-% 超过旧外框容量，就改用一个直接位于页面流中的连续可分页外框。
-\begingroup
-  \def\MRPfourflow{0}%
-  \MR@measureadaptive{15.5cm}{%
-    {\MRcellfont\setlength{\parindent}{2em}\MROverallProgress\par}%
-  }%
-  \ifdim\MR@adaptiveused>7.81cm\relax\def\MRPfourflow{1}\fi
-  \MR@measureadaptive{17.06cm}{\MRPfourMeasureContent}%
-  \ifdim\MR@adaptiveused>22.59cm\relax\def\MRPfourflow{1}\fi
-  \ifnum\MRPfourflow=1\relax
-    \PackageInfo{middle-report-template}%
-      {第 4 页内容超出原固定版式，已切换为可分页边框}%
-    \endgroup
-    \MRFlowBox{17.06cm}{\MRPfourFlowContent}
-  \else
-    \endgroup
-    \noindent\makebox[0pt][l]{\fbox{%
-      \MRFixedField{论文工作进展整页}{17.06cm}{22.59cm}{\MRPfourFixedContent}%
-    }}
-  \fi
+\newgeometry{top=\dimexpr2.38cm+\MRProgressFrameInset\relax,
+  bottom=\dimexpr2.60cm+\MRProgressFrameInset\relax,left=2.10cm,right=2.0cm,
+  headheight=0pt,headsep=0pt,footskip=\dimexpr1.05cm+\MRProgressFrameInset\relax}
+\vspace*{\dimexpr-0.49cm-\MRProgressFrameInset\relax}
+\MRmainsection{二、论文工作进展}
+\vspace{0.30cm}
+\MRPageFlowBox{\MRPfourFlowContent}
 }
 
 % -------------------------- ResultsPlan --------------------------
 \long\def\USTCMidtermRenderResultsPlan{%
 % ========================= 第 5 页：成果与后续安排 =========================
-\MRsection{三、已取得的与论文研究内容相关的成果}
-\vspace{0.012cm}
-\noindent\MRAdaptiveField{相关研究成果}{16.80cm}{8.13cm}{%
+\newgeometry{top=2.38cm,bottom=1.35cm,left=2.10cm,right=2.0cm,
+  headheight=0pt,headsep=0pt,footskip=1.05cm}
+\thispagestyle{MRbodyfirst}
+\MRmainsection{三、已取得的与论文研究内容相关的成果}
+% 成果较长时会触发自适应分页；填写后请检查边框与页码，建议成果清单保持一页。
+\vspace{0.30cm}
+\noindent\MRAdaptiveField{相关研究成果}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{8.13cm}{%
   \vspace{0.12cm}{\MRcellfont 已发表或已成文待发表的文章目录或其它相关研究成果。（小论文全文请另附）\par}
   \vspace{0.25cm}{\MRcellfont\setlength{\parindent}{2em}\MRResearchOutputs\par}
 }
 
 % 流式成果框可能恰好结束在页底；标题与后面的自适应框绑定排版。
-\MRAdaptiveSectionField{下一步研究工作安排}{16.80cm}{10.555cm}{%
-  \vspace{0.258cm}\MRsection{四、下一步研究工作安排}%
+\clearpage
+\thispagestyle{MRbodyfirst}
+\MRAdaptiveSectionField{下一步研究工作安排}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{10.555cm}{%
+  \MRmainsection{四、下一步研究工作安排}\vspace{0.30cm}%
 }{%
   \vspace{0.12cm}{\MRcellfont 根据目前论文实际进展，下一步工作安排及时间进度安排。\par}
   \vspace{0.25cm}{\MRcellfont\setlength{\parindent}{2em}\MRNextPlan\par}
 }
 
-\vspace{0.326cm}
+\vspace{2.34cm}
 \hspace*{6.55cm}{\fontsize{12pt}{15pt}\selectfont 研究生本人签名：\MRsiguline{6.35cm}}
 
 \nopagebreak[4]
@@ -596,6 +792,8 @@
 % -------------------------- Review --------------------------
 \long\def\USTCMidtermRenderReview{%
 % ============================= 第 6 页：评审表 =============================
+\newgeometry{top=2.38cm,bottom=1.35cm,left=1.90cm,right=2.0cm,
+  headheight=0pt,headsep=0pt,footskip=1.05cm}
 \thispagestyle{empty}
 \vspace*{-0.90cm}
 \begin{center}
@@ -658,7 +856,7 @@
   \node[anchor=base] at (142.10,65.10) {\MRCheckedLine{评审表研究方向}{145pt}{\MRResearchArea}};
   \node[anchor=base] at (394.00,65.10) {\MRCheckedLine{评审表指导教师}{140pt}{\MRAdvisor}};
   \node[anchor=base] at (64.28,89.58) {{\MRheiti 学生类别}};
-  \node[anchor=base] at (305.28,89.01) {\MRcheckbox\ 学术学位硕士\hspace{2.30cm}\MRcheckbox\ 学术学位博士};
+  \node[anchor=base] at (305.28,89.01) {\MRCategoryBox{master}\ 学术学位硕士\hspace{2.30cm}\MRCategoryBox{doctor}\ 学术学位博士};
   \node[anchor=base] at (64.28,113.34) {{\MRheiti 拟撰写的学位论文题目}};
   \node[anchor=base west] at (132.00,113.34) {\MRCheckedLine{评审表论文题目}{340pt}{\MRTitleCN}};
   \node[anchor=base] at (64.28,137.52) {{\MRheiti 支持论文研究的科研项目}};
@@ -688,6 +886,21 @@
 \end{tikzpicture}}
 \endgroup
 }
+
+% ======================== 文档装配（Controller 调用） ========================
+% 分页顺序属于视图，main.tex 不再逐页硬编码。
+\long\def\USTCMidtermRenderDocument{%
+  \USTCMidtermRenderCover
+  \clearpage
+  \USTCMidtermRenderInstructions
+  \clearpage
+  \USTCMidtermRenderOverview
+  \clearpage
+  \USTCMidtermRenderProgress
+  \clearpage
+  \USTCMidtermRenderResultsPlan
+  \clearpage
+  \USTCMidtermRenderReview}
 
 \makeatother
 
